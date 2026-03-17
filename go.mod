@@ -3,7 +3,7 @@ module github.com/lamsalsamip1/my-grpc-go-server
 go 1.25.0
 
 require (
-	github.com/lamsalsamip1/Protobuf v0.0.4
+	github.com/lamsalsamip1/Protobuf v0.0.5
 	google.golang.org/grpc v1.79.2
 )
 

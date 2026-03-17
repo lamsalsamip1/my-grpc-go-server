@@ -2,6 +2,7 @@ package grpc
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"github.com/lamsalsamip1/Protobuf/protogen/go/proto/hello"
@@ -13,6 +14,20 @@ func (a GrpcAdapter) SayHello(ctx context.Context, req *hello.HelloRequest) (*he
 	greet := a.helloService.GenerateHello(req.GetName())
 
 	return &hello.HelloResponse{Message: greet}, nil
+}
+
+func (a GrpcAdapter) SayHelloToEveryone(stream grpc.ClientStreamingServer[hello.HelloRequest, hello.HelloResponse]) error {
+	var greetings []string
+
+	for {
+		req, err := stream.Recv()
+		if err != nil {
+			break
+		}
+		greetings = append(greetings, a.helloService.GenerateHello(req.GetName()))
+	}
+
+	return stream.SendAndClose(&hello.HelloResponse{Message: strings.Join(greetings, " ")})
 }
 
 func (a GrpcAdapter) SayManyHellos(req *hello.HelloRequest, stream grpc.ServerStreamingServer[hello.HelloResponse]) error {
